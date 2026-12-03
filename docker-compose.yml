@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ecole
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-ecole_dev_password}
+      POSTGRES_DB: ecole
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ecole"]
+      interval: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://ecole:${DB_PASSWORD:-ecole_dev_password}@db:5432/ecole
+      JWT_SECRET: ${JWT_SECRET:?définissez JWT_SECRET dans .env}
+      SUPER_ADMIN_EMAIL: ${SUPER_ADMIN_EMAIL:-owner@platform.local}
+      SUPER_ADMIN_PASSWORD: ${SUPER_ADMIN_PASSWORD:?définissez SUPER_ADMIN_PASSWORD dans .env}
+      SEED_DEMO: ${SEED_DEMO:-false}
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      SENDGRID_API_KEY: ${SENDGRID_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      AUTO_REMINDERS: ${AUTO_REMINDERS:-false}
+    volumes:
+      - uploads:/data/uploads
+
+volumes:
+  pgdata:
+  uploads:

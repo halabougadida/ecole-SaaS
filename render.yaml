@@ -1,0 +1,20 @@
+# Déploiement gratuit sur Render (Docker) — la base de données est sur Neon (gratuite, sans expiration)
+services:
+  - type: web
+    name: ecole-saas
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL        # chaîne de connexion Neon (…?sslmode=require)
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SUPER_ADMIN_EMAIL
+        sync: false
+      - key: SUPER_ADMIN_PASSWORD
+        sync: false
+      - key: SEED_DEMO
+        value: "true"
+      - key: APP_URL
+        sync: false
